@@ -23,7 +23,7 @@ class Edit extends Template
         $type = $this->getRequest()->getParam('type');
 
         if ($id === null || empty($type)) {
-            $this->messageManager->addError($this->__('You should provide correct parameters.'));
+            $this->messageManager->addError(__('You should provide correct parameters.'));
 
             return $this->_redirect('*/*/index');
         }
@@ -31,7 +31,7 @@ class Edit extends Template
         $type = $this->prepareTemplateType($type);
 
         return $this->_redirect(
-            "*/amazon_template_{$type}/edit",
+            "*/amazon_template_$type/edit",
             ['id' => $id]
         );
     }
@@ -50,6 +50,10 @@ class Edit extends Template
 
         if ($type == \Ess\M2ePro\Block\Adminhtml\Amazon\Template\Grid::TEMPLATE_PRODUCT_TAX_CODE) {
             return 'productTaxCode';
+        }
+
+        if ($type == \Ess\M2ePro\Block\Adminhtml\Amazon\Template\Grid::TEMPLATE_GPSR_COMPLIANCE) {
+            return 'gpsrCompliance';
         }
 
         return $type;

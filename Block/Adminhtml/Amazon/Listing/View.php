@@ -200,6 +200,9 @@ class View extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractContainer
             $this->dataHelper->getControllerActions('Amazon_Listing_Product_Template_Shipping')
         );
         $this->jsUrl->addUrls(
+            $this->dataHelper->getControllerActions('Amazon_Listing_Product_Template_GpsrCompliance')
+        );
+        $this->jsUrl->addUrls(
             $this->dataHelper->getControllerActions('Amazon_Listing_Product_Template_ProductType')
         );
         $this->jsUrl->addUrls(

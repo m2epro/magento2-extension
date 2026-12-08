@@ -37,6 +37,15 @@ define([
             });
             $('template_shipping_id').simulate('change');
 
+            $('template_gpsr_compliance_id').observe('change', function() {
+                if ($('template_gpsr_compliance_id').value) {
+                    $('edit_gpsr_compliance_template_link').show();
+                } else {
+                    $('edit_gpsr_compliance_template_link').hide();
+                }
+            });
+            $('template_gpsr_compliance_id').simulate('change');
+
             $('template_selling_format_id').observe('change', function() {
                 AmazonListingSettingsObj.checkSellingFormatMessages();
                 AmazonListingSettingsObj.hideEmptyOption(this);
@@ -334,6 +343,18 @@ define([
                 $('template_shipping_id').hide();
                 noteEl && $('template_shipping_note').hide();
                 $('template_shipping_label').show();
+            }
+        },
+
+        newGpsrComplianceTemplateCallback: function() {
+            AmazonListingSettingsObj.reload(M2ePro.url.get('getGpsrComplianceTemplates'), 'template_gpsr_compliance_id', true);
+            if ($('template_gpsr_compliance_id').children.length > 1) {
+                $('template_gpsr_compliance_id').show();
+                jQuery('#template_gpsr_compliance_id').find('option').show();
+                $('template_gpsr_compliance_label').hide();
+            } else {
+                $('template_gpsr_compliance_id').hide();
+                $('template_gpsr_compliance_label').show();
             }
         }
 

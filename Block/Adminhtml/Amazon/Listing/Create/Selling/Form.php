@@ -30,9 +30,11 @@ class Form extends AbstractForm
     private $sessionDataHelper;
     /** @var \Ess\M2ePro\Model\Amazon\Listing\OfferImagesFormService */
     private AmazonListing\OfferImagesFormService $offerImagesFormService;
+    private \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplatesRepository;
     private \Ess\M2ePro\Model\Amazon\Template\Shipping\Repository $shippingTemplatesRepository;
 
     public function __construct(
+        \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplatesRepository,
         \Ess\M2ePro\Model\Amazon\Template\Shipping\Repository $shippingTemplatesRepository,
         \Ess\M2ePro\Model\Amazon\Listing\OfferImagesFormService $offerImagesFormService,
         \Ess\M2ePro\Model\ActiveRecord\Component\Parent\Amazon\Factory $amazonFactory,
@@ -51,6 +53,7 @@ class Form extends AbstractForm
         $this->sessionDataHelper = $sessionDataHelper;
 
         parent::__construct($context, $registry, $formFactory, $data);
+        $this->gpsrComplianceTemplatesRepository = $gpsrComplianceTemplatesRepository;
         $this->shippingTemplatesRepository = $shippingTemplatesRepository;
     }
 
@@ -459,6 +462,8 @@ HTML
             ,
             ]
         );
+
+        $this->addGpsrComplianceSelect($fieldset, $formData, $form);
 
         // Condition Settings
         $fieldset = $form->addFieldset(
@@ -1139,6 +1144,31 @@ HTML
                         'sort_dir' => 'ASC',
                     ]
                 ),
+                'addNewGpsrComplianceTemplate' => $this->getUrl(
+                    '*/amazon_template_gpsrCompliance/new',
+                    [
+                        'wizard' => $this->getRequest()->getParam('wizard'),
+                        'account_id' => $formData['account_id'],
+                        'close_on_save' => 1,
+                    ]
+                ),
+                'editGpsrComplianceTemplate' => $this->getUrl(
+                    '*/amazon_template_gpsrCompliance/edit',
+                    [
+                        'wizard' => $this->getRequest()->getParam('wizard'),
+                        'close_on_save' => 1,
+                    ]
+                ),
+                'getGpsrComplianceTemplates' => $this->getUrl(
+                    '*/general/modelGetAll',
+                    [
+                        'model' => 'Amazon_Template_GpsrCompliance',
+                        'id_field' => 'id',
+                        'data_field' => 'title',
+                        'sort_field' => 'title',
+                        'sort_dir' => 'ASC',
+                    ]
+                ),
                 'checkMultiLocationInventoryRequirements' => $this->getUrl(
                     '*/amazon_listing/checkMultiLocationInventoryRequirements'
                 ),
@@ -1279,6 +1309,7 @@ JS
             'template_selling_format_id' => '',
             'template_synchronization_id' => '',
             'template_shipping_id' => '',
+            'template_gpsr_compliance_id' => '',
 
             'condition_mode' => AmazonListing::CONDITION_MODE_DEFAULT,
             'condition_value' => AmazonListing::CONDITION_NEW,
@@ -1316,9 +1347,8 @@ JS
         if ($this->getRequest()->getParam('id') !== null) {
             $data = array_merge($this->getListing()->getData(), $this->getListing()->getChildObject()->getData());
         } else {
-            $data = $this->sessionDataHelper->getValue(
-                AmazonListing::CREATE_LISTING_SESSION_DATA
-            );
+            $data = $this->sessionDataHelper
+                ->getValue(AmazonListing::CREATE_LISTING_SESSION_DATA);
             $data = array_merge($this->getDefaultFieldsValues(), $data);
         }
 
@@ -1594,5 +1624,94 @@ JS
                 'create_magento_attribute' => true,
             ]
         )->addCustomAttribute('allowed_attribute_types', 'text,select');
+    }
+
+    private function addGpsrComplianceSelect(\Magento\Framework\Data\Form\Element\Fieldset $fieldset, $formData, $form)
+    {
+        $gpsrComplianceTemplates = $this->getGpsrComplianceTemplates();
+        $style = count($gpsrComplianceTemplates) === 0 ? 'display: none' : '';
+
+        $templateGpsrComplianceSelect = $this->elementFactory->create(
+            'select',
+            [
+                'data' => [
+                    'html_id' => 'template_gpsr_compliance_id',
+                    'name' => 'template_gpsr_compliance_id',
+                    'style' => 'width: 50%;' . $style,
+                    'no_span' => true,
+                    'values' => array_merge(['' => ''], $gpsrComplianceTemplates),
+                    'value' => $formData['template_gpsr_compliance_id'],
+                    'required' => false,
+                ],
+            ]
+        );
+        $templateGpsrComplianceSelect->setForm($form);
+
+        $contentHtml = sprintf(
+            '<span id="template_gpsr_compliance_label" style="%s">%s</span>%s',
+            'padding-right: 25px;' . (count($gpsrComplianceTemplates) === 0 ? '' : 'display: none'),
+            __('No Policies available.'),
+            $templateGpsrComplianceSelect->getHtml()
+        );
+
+        $editPolicyTooltip = $this->getTooltipHtml(
+            __(
+                'You can edit the saved Policy any time you need. However, the changes you make will automatically
+            affect all of the Products which are listed using this Policy.'
+            )
+        );
+
+        $style = count($gpsrComplianceTemplates) === 0 ? '' : 'display: none';
+        $fieldset->addField(
+            'template_gpsr_compliance_container',
+            self::CUSTOM_CONTAINER,
+            [
+                'label' => __('GPSR Compliance Policy'),
+                'style' => 'line-height: 34px;display: initial;',
+                'field_extra_attributes' => 'style="margin-bottom: 5px"',
+                'required' => false,
+                'text' => $contentHtml,
+                'after_element_html' => <<<HTML
+&nbsp;
+<span style="line-height: 30px;">
+    <span id="edit_gpsr_compliance_template_link" style="color:#41362f">
+        <a href="javascript: void(0);" onclick="AmazonListingSettingsObj.editTemplate(
+            M2ePro.url.get('editGpsrComplianceTemplate'),
+            $('template_gpsr_compliance_id').value,
+            AmazonListingSettingsObj.newShippingTemplateCallback
+        );">
+            {$this->__('View')}&nbsp;/&nbsp;{$this->__('Edit')}
+        </a>
+        <div style="width: 45px;
+                    display: inline-block;
+                    margin-left: -10px;
+                    margin-right: 5px;
+                    position: relative;
+                    bottom: 5px;">
+        {$editPolicyTooltip}</div>
+        <span>{$this->__('or')}</span>
+    </span>
+    <a id="add_shipping_template_link" href="javascript: void(0);"
+        onclick="AmazonListingSettingsObj.addNewTemplate(
+            M2ePro.url.get('addNewGpsrComplianceTemplate'),
+            AmazonListingSettingsObj.newGpsrComplianceTemplateCallback
+    );">{$this->__('Add New')}</a>
+</span>
+HTML
+                ,
+            ]
+        );
+    }
+
+    private function getGpsrComplianceTemplates(): array
+    {
+        $templates = $this->gpsrComplianceTemplatesRepository->getAll();
+
+        return array_map(function (\Ess\M2ePro\Model\Amazon\Template\GpsrCompliance $template) {
+            return [
+                'value' => $template->getId(),
+                'label' => $template->getTitle(),
+            ];
+        }, $templates);
     }
 }

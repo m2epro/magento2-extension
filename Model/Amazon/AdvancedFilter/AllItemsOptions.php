@@ -1,43 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Ess\M2ePro\Model\Amazon\AdvancedFilter;
 
 use Ess\M2ePro\Block\Adminhtml\Widget\Grid\AdvancedFilter\Filters\DropDown as DropDownFilter;
 
 class AllItemsOptions
 {
-    /** @var \Ess\M2ePro\Model\ResourceModel\Amazon\Listing */
-    private $amazonListingResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Amazon\Listing\Product */
-    private $amazonListingProductResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Template\SellingFormat */
-    private $sellingPolicyResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Template\Synchronization */
-    private $synchronizationPolicyResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Amazon\Template\Shipping */
-    private $shippingPolicyResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Marketplace */
-    private $marketplaceResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Account */
-    private $accountResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Listing */
-    private $listingResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Listing\Product */
-    private $listingProductResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Amazon\Template\ProductType */
-    private $amazonProductTypeResource;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Amazon\Dictionary\ProductType */
-    private $amazonProductTypeDictionaryResource;
-    /** @var \Ess\M2ePro\Model\Tag\ListingProduct\Repository */
-    private $tagRelationRepository;
-    /** @var \Ess\M2ePro\Block\Adminhtml\Widget\Grid\AdvancedFilter\Filters\DropDown\OptionCollectionFactory */
-    private $optionCollectionFactory;
-    /** @var \Ess\M2ePro\Block\Adminhtml\Widget\Grid\AdvancedFilter\Filters\DropDown\OptionFactory */
-    private $optionFactory;
-    /** @var \Ess\M2ePro\Model\ResourceModel\Amazon\Template\ProductTaxCode */
-    private $taxCodeResource;
+    private \Ess\M2ePro\Model\ResourceModel\Amazon\Listing $amazonListingResource;
+    private \Ess\M2ePro\Model\ResourceModel\Amazon\Listing\Product $amazonListingProductResource;
+    private \Ess\M2ePro\Model\ResourceModel\Template\SellingFormat $sellingPolicyResource;
+    private \Ess\M2ePro\Model\ResourceModel\Template\Synchronization $synchronizationPolicyResource;
+    private \Ess\M2ePro\Model\ResourceModel\Amazon\Template\Shipping $shippingPolicyResource;
+    private \Ess\M2ePro\Model\ResourceModel\Marketplace $marketplaceResource;
+    private \Ess\M2ePro\Model\ResourceModel\Account $accountResource;
+    private \Ess\M2ePro\Model\ResourceModel\Listing $listingResource;
+    private \Ess\M2ePro\Model\ResourceModel\Listing\Product $listingProductResource;
+    private \Ess\M2ePro\Model\ResourceModel\Amazon\Template\ProductType $amazonProductTypeResource;
+    private \Ess\M2ePro\Model\ResourceModel\Amazon\Dictionary\ProductType $amazonProductTypeDictionaryResource;
+    private \Ess\M2ePro\Model\Tag\ListingProduct\Repository $tagRelationRepository;
+    private DropDownFilter\OptionCollectionFactory $optionCollectionFactory;
+    private DropDownFilter\OptionFactory $optionFactory;
+    private \Ess\M2ePro\Model\ResourceModel\Amazon\Template\ProductTaxCode $taxCodeResource;
     private \Magento\Catalog\Model\ResourceModel\Product $magentoProductResource;
     private \Magento\Catalog\Model\Product\Type $magentoProductType;
+    private \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance $gpsrComplianceResource;
 
     public function __construct(
         DropDownFilter\OptionCollectionFactory $optionCollectionFactory,
@@ -56,7 +44,8 @@ class AllItemsOptions
         \Ess\M2ePro\Model\ResourceModel\Amazon\Template\ProductTaxCode $taxCodeResource,
         \Ess\M2ePro\Model\ResourceModel\Account $accountResource,
         \Magento\Catalog\Model\ResourceModel\Product $magentoProductResource,
-        \Magento\Catalog\Model\Product\Type $magentoProductType
+        \Magento\Catalog\Model\Product\Type $magentoProductType,
+        \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance $gpsrComplianceResource
     ) {
         $this->amazonListingResource = $amazonListingResource;
         $this->amazonListingProductResource = $amazonListingProductResource;
@@ -75,6 +64,7 @@ class AllItemsOptions
         $this->taxCodeResource = $taxCodeResource;
         $this->magentoProductResource = $magentoProductResource;
         $this->magentoProductType = $magentoProductType;
+        $this->gpsrComplianceResource = $gpsrComplianceResource;
     }
 
     public function getAccountOptions(): DropDownFilter\OptionCollection
@@ -221,6 +211,38 @@ class AllItemsOptions
                 $optionData['label'],
                 $optionData['value'],
                 $optionData['group']
+            );
+            $optionCollection->addOption($option);
+        }
+
+        return $optionCollection;
+    }
+
+    public function getGpsrCompliancePolicyOptions(): DropDownFilter\OptionCollection
+    {
+        $select = $this->getBaseSelect();
+        $select->joinInner(
+            ['gpsr_compliance_policy' => $this->gpsrComplianceResource->getMainTable()],
+            sprintf(
+                'gpsr_compliance_policy.id = IFNULL(amazon_listing_product.%s, amazon_listing.%s)',
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing\Product::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID,
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID
+            ),
+            [
+                'value' => 'id',
+                'label' => 'title',
+            ]
+        );
+        $select->group(['gpsr_compliance_policy.id', 'gpsr_compliance_policy.title']);
+        $select->order(['gpsr_compliance_policy.title']);
+
+        $optionsData = $select->query()->fetchAll();
+
+        $optionCollection = $this->optionCollectionFactory->create();
+        foreach ($optionsData as $optionData) {
+            $option = $this->optionFactory->create(
+                $optionData['label'],
+                $optionData['value']
             );
             $optionCollection->addOption($option);
         }

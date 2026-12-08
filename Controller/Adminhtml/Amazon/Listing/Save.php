@@ -19,6 +19,10 @@ class Save extends \Ess\M2ePro\Controller\Adminhtml\Amazon\Listing
     private \Ess\M2ePro\Model\Amazon\Template\Shipping\ChangeProcessorFactory $shippingTemplateChangeProcessorFactory;
     private \Ess\M2ePro\Model\Amazon\Listing\OfferImagesFormService $offerImagesService;
     private \Ess\M2ePro\Helper\Url $urlHelper;
+    private \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplateRepository;
+    private \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\SnapshotBuilderFactory $gpsrComplianceTemplateSnapshotBuilderFactory;
+    private \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\DiffFactory $gpsrComplianceTemplateDiffFactory;
+    private \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\ChangeProcessorFactory $gpsrComplianceTemplateChangeProcessorFactory;
 
     public function __construct(
         \Ess\M2ePro\Model\Amazon\Listing\Repository $listingRepository,
@@ -30,6 +34,10 @@ class Save extends \Ess\M2ePro\Controller\Adminhtml\Amazon\Listing
         \Ess\M2ePro\Model\Amazon\Template\Shipping\SnapshotBuilderFactory $shippingTemplateSnapshotBuilderFactory,
         \Ess\M2ePro\Model\Amazon\Template\Shipping\DiffFactory $shippingTemplateDiffFactory,
         \Ess\M2ePro\Model\Amazon\Template\Shipping\ChangeProcessorFactory $shippingTemplateChangeProcessorFactory,
+        \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplateRepository,
+        \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\SnapshotBuilderFactory $gpsrComplianceTemplateSnapshotBuilderFactory,
+        \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\DiffFactory $gpsrComplianceTemplateDiffFactory,
+        \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\ChangeProcessorFactory $gpsrComplianceTemplateChangeProcessorFactory,
         \Ess\M2ePro\Model\Amazon\Listing\OfferImagesFormService $offerImagesService,
         \Ess\M2ePro\Helper\Url $urlHelper,
         \Ess\M2ePro\Model\ActiveRecord\Component\Parent\Amazon\Factory $amazonFactory,
@@ -47,6 +55,10 @@ class Save extends \Ess\M2ePro\Controller\Adminhtml\Amazon\Listing
         $this->shippingTemplateChangeProcessorFactory = $shippingTemplateChangeProcessorFactory;
         $this->offerImagesService = $offerImagesService;
         $this->urlHelper = $urlHelper;
+        $this->gpsrComplianceTemplateRepository = $gpsrComplianceTemplateRepository;
+        $this->gpsrComplianceTemplateSnapshotBuilderFactory = $gpsrComplianceTemplateSnapshotBuilderFactory;
+        $this->gpsrComplianceTemplateDiffFactory = $gpsrComplianceTemplateDiffFactory;
+        $this->gpsrComplianceTemplateChangeProcessorFactory = $gpsrComplianceTemplateChangeProcessorFactory;
     }
 
     // ----------------------------------------
@@ -90,6 +102,7 @@ class Save extends \Ess\M2ePro\Controller\Adminhtml\Amazon\Listing
             'template_selling_format_id',
             'template_synchronization_id',
             'template_shipping_id',
+            'template_gpsr_compliance_id',
         ];
         foreach ($keys as $key) {
             if (isset($post[$key])) {
@@ -211,6 +224,12 @@ class Save extends \Ess\M2ePro\Controller\Adminhtml\Amazon\Listing
             ['only_physical_units' => true, 'template_shipping_id' => true]
         );
         $this->processShippingTemplateChange($oldData, $newData, $affectedListingsProductsData);
+
+        $affectedListingsProductsData = $affectedListingsProducts->getObjectsData(
+            ['id', 'status'],
+            ['only_physical_units' => true, 'template_gpsr_compliance_id' => true]
+        );
+        $this->processGpsrComplianceTemplateChange($oldData, $newData, $affectedListingsProductsData);
 
         $this->getMessageManager()->addSuccess(__('The Listing was saved.'));
 
@@ -343,6 +362,42 @@ class Save extends \Ess\M2ePro\Controller\Adminhtml\Amazon\Listing
         $diff->setOldSnapshot($oldSnapshot);
 
         $changeProcessor = $this->shippingTemplateChangeProcessorFactory->create();
+        $changeProcessor->process($diff, $affectedListingsProductsData);
+    }
+
+    private function processGpsrComplianceTemplateChange($oldData, $newData, ?array $affectedListingsProductsData)
+    {
+        if (
+            empty($affectedListingsProductsData)
+            || (
+                empty($oldData['template_gpsr_compliance_id'])
+                && empty($newData['template_gpsr_compliance_id'])
+            )
+        ) {
+            return;
+        }
+
+        $oldTemplate = $this->gpsrComplianceTemplateRepository->find((int)$oldData['template_gpsr_compliance_id']);
+        $oldSnapshot = [];
+        if ($oldTemplate !== null) {
+            $snapshotBuilder = $this->gpsrComplianceTemplateSnapshotBuilderFactory->create();
+            $snapshotBuilder->setModel($oldTemplate);
+            $oldSnapshot = $snapshotBuilder->getSnapshot();
+        }
+
+        $newTemplate = $this->gpsrComplianceTemplateRepository->find((int)$newData['template_gpsr_compliance_id']);
+        $newSnapshot = [];
+        if ($newTemplate !== null) {
+            $snapshotBuilder = $this->gpsrComplianceTemplateSnapshotBuilderFactory->create();
+            $snapshotBuilder->setModel($newTemplate);
+            $newSnapshot = $snapshotBuilder->getSnapshot();
+        }
+
+        $diff = $this->gpsrComplianceTemplateDiffFactory->create();
+        $diff->setNewSnapshot($newSnapshot);
+        $diff->setOldSnapshot($oldSnapshot);
+
+        $changeProcessor = $this->gpsrComplianceTemplateChangeProcessorFactory->create();
         $changeProcessor->process($diff, $affectedListingsProductsData);
     }
 }

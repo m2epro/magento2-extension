@@ -9606,205 +9606,215 @@ class Installer
         # endregion
 
         #region amazon_listing
-        $amazonListingTable = $this->getConnection()->newTable(
-            $this->getFullTableName(TablesHelper::TABLE_AMAZON_LISTING)
-        )
-                                   ->addColumn(
-                                       'listing_id',
-                                       Table::TYPE_INTEGER,
-                                       null,
-                                       ['unsigned' => true, 'primary' => true, 'nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'auto_global_adding_product_type_template_id',
-                                       Table::TYPE_INTEGER,
-                                       null,
-                                       ['unsigned' => true, 'default' => null]
-                                   )
-                                   ->addColumn(
-                                       'auto_website_adding_product_type_template_id',
-                                       Table::TYPE_INTEGER,
-                                       null,
-                                       ['unsigned' => true, 'default' => null]
-                                   )
-                                   ->addColumn(
-                                       'template_selling_format_id',
-                                       Table::TYPE_INTEGER,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'template_synchronization_id',
-                                       Table::TYPE_INTEGER,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'template_shipping_id',
-                                       Table::TYPE_INTEGER,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => true]
-                                   )
-                                   ->addColumn(
-                                       'sku_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 0]
-                                   )
-                                   ->addColumn(
-                                       'sku_custom_attribute',
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'sku_modification_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 0]
-                                   )
-                                   ->addColumn(
-                                       'sku_modification_custom_value',
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'generate_sku_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 0]
-                                   )
-                                   ->addColumn(
-                                       'condition_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 0]
-                                   )
-                                   ->addColumn(
-                                       'condition_value',
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'condition_custom_attribute',
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'condition_note_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 0]
-                                   )
-                                   ->addColumn(
-                                       'condition_note_value',
-                                       Table::TYPE_TEXT,
-                                       2000,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_OFFER_IMAGES,
-                                       Table::TYPE_TEXT,
-                                       self::LONG_COLUMN_SIZE,
-                                       ['default' => null]
-                                   )
-                                   ->addColumn(
-                                       'gift_wrap_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 0]
-                                   )
-                                   ->addColumn(
-                                       'gift_wrap_attribute',
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'gift_message_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'gift_message_attribute',
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'handling_time_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 0]
-                                   )
-                                   ->addColumn(
-                                       'handling_time_value',
-                                       Table::TYPE_INTEGER,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 1]
-                                   )
-                                   ->addColumn(
-                                       'handling_time_custom_attribute',
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       'restock_date_mode',
-                                       Table::TYPE_SMALLINT,
-                                       null,
-                                       ['unsigned' => true, 'nullable' => false, 'default' => 1]
-                                   )
-                                   ->addColumn(
-                                       'restock_date_value',
-                                       Table::TYPE_DATETIME,
-                                       null,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_RESTOCK_DATE_CUSTOM_ATTRIBUTE,
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['nullable' => false]
-                                   )
-                                   ->addColumn(
-                                       \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_GENERAL_ID_ATTRIBUTE,
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['default' => null]
-                                   )
-                                   ->addColumn(
-                                       \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_WORLDWIDE_ID_ATTRIBUTE,
-                                       Table::TYPE_TEXT,
-                                       255,
-                                       ['default' => null]
-                                   )
-                                   ->addColumn(
-                                       'product_add_ids',
-                                       Table::TYPE_TEXT,
-                                       self::LONG_COLUMN_SIZE,
-                                       ['default' => null]
-                                   )
-                                   ->addIndex(
-                                       'auto_global_adding_product_type_template_id`',
-                                       'auto_global_adding_product_type_template_id'
-                                   )
-                                   ->addIndex(
-                                       'auto_website_adding_product_type_template_id',
-                                       'auto_website_adding_product_type_template_id'
-                                   )
-                                   ->addIndex('generate_sku_mode', 'generate_sku_mode')
-                                   ->addIndex('template_selling_format_id', 'template_selling_format_id')
-                                   ->addIndex('template_synchronization_id', 'template_synchronization_id')
-                                   ->addIndex('template_shipping_id', 'template_shipping_id')
-                                   ->setOption('type', 'INNODB')
-                                   ->setOption('charset', 'utf8')
-                                   ->setOption('collate', 'utf8_general_ci')
-                                   ->setOption('row_format', 'dynamic');
+        $amazonListingTable = $this
+            ->getConnection()
+            ->newTable($this->getFullTableName(TablesHelper::TABLE_AMAZON_LISTING))
+            ->addColumn(
+                'listing_id',
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'primary' => true, 'nullable' => false]
+            )
+            ->addColumn(
+                'auto_global_adding_product_type_template_id',
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'default' => null]
+            )
+            ->addColumn(
+                'auto_website_adding_product_type_template_id',
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'default' => null]
+            )
+            ->addColumn(
+                'template_selling_format_id',
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'nullable' => false]
+            )
+            ->addColumn(
+                'template_synchronization_id',
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'nullable' => false]
+            )
+            ->addColumn(
+                'template_shipping_id',
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'nullable' => true]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID,
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'nullable' => true]
+            )
+            ->addColumn(
+                'sku_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 0]
+            )
+            ->addColumn(
+                'sku_custom_attribute',
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                'sku_modification_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 0]
+            )
+            ->addColumn(
+                'sku_modification_custom_value',
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                'generate_sku_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 0]
+            )
+            ->addColumn(
+                'condition_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 0]
+            )
+            ->addColumn(
+                'condition_value',
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                'condition_custom_attribute',
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                'condition_note_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 0]
+            )
+            ->addColumn(
+                'condition_note_value',
+                Table::TYPE_TEXT,
+                2000,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_OFFER_IMAGES,
+                Table::TYPE_TEXT,
+                self::LONG_COLUMN_SIZE,
+                ['default' => null]
+            )
+            ->addColumn(
+                'gift_wrap_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 0]
+            )
+            ->addColumn(
+                'gift_wrap_attribute',
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                'gift_message_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false]
+            )
+            ->addColumn(
+                'gift_message_attribute',
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                'handling_time_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 0]
+            )
+            ->addColumn(
+                'handling_time_value',
+                Table::TYPE_INTEGER,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 1]
+            )
+            ->addColumn(
+                'handling_time_custom_attribute',
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                'restock_date_mode',
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false, 'default' => 1]
+            )
+            ->addColumn(
+                'restock_date_value',
+                Table::TYPE_DATETIME,
+                null,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_RESTOCK_DATE_CUSTOM_ATTRIBUTE,
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_GENERAL_ID_ATTRIBUTE,
+                Table::TYPE_TEXT,
+                255,
+                ['default' => null]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_WORLDWIDE_ID_ATTRIBUTE,
+                Table::TYPE_TEXT,
+                255,
+                ['default' => null]
+            )
+            ->addColumn(
+                'product_add_ids',
+                Table::TYPE_TEXT,
+                self::LONG_COLUMN_SIZE,
+                ['default' => null]
+            )
+            ->addIndex(
+                'auto_global_adding_product_type_template_id`',
+                'auto_global_adding_product_type_template_id'
+            )
+            ->addIndex(
+                'auto_website_adding_product_type_template_id',
+                'auto_website_adding_product_type_template_id'
+            )
+            ->addIndex('generate_sku_mode', 'generate_sku_mode')
+            ->addIndex('template_selling_format_id', 'template_selling_format_id')
+            ->addIndex('template_synchronization_id', 'template_synchronization_id')
+            ->addIndex('template_shipping_id', 'template_shipping_id')
+            ->addIndex(
+                'template_gpsr_compliance_id',
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID
+            )
+            ->setOption('type', 'INNODB')
+            ->setOption('charset', 'utf8')
+            ->setOption('collate', 'utf8_general_ci')
+            ->setOption('row_format', 'dynamic');
         $this->getConnection()->createTable($amazonListingTable);
         #endregion
 
@@ -9945,6 +9955,12 @@ class Installer
         );
         $amazonListingProductTable->addColumn(
             'template_shipping_id',
+            Table::TYPE_INTEGER,
+            null,
+            ['unsigned' => true, 'default' => null]
+        );
+        $amazonListingProductTable->addColumn(
+            \Ess\M2ePro\Model\ResourceModel\Amazon\Listing\Product::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID,
             Table::TYPE_INTEGER,
             null,
             ['unsigned' => true, 'default' => null]
@@ -10197,6 +10213,10 @@ class Installer
         $amazonListingProductTable->addIndex('variation_parent_afn_state', 'variation_parent_afn_state');
         $amazonListingProductTable->addIndex('variation_parent_repricing_state', 'variation_parent_repricing_state');
         $amazonListingProductTable->addIndex('template_shipping_id', 'template_shipping_id');
+        $amazonListingProductTable->addIndex(
+            'template_gpsr_compliance_id',
+            \Ess\M2ePro\Model\ResourceModel\Amazon\Listing\Product::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID
+        );
         $amazonListingProductTable->addIndex('template_product_tax_code_id', 'template_product_tax_code_id');
         $amazonListingProductTable->addIndex('template_product_type_id', 'template_product_type_id');
         $amazonListingProductTable->addIndex('list_date', 'list_date');
@@ -11307,6 +11327,55 @@ class Installer
             ->setOption('collate', 'utf8_general_ci')
             ->setOption('row_format', 'dynamic');
         $this->getConnection()->createTable($amazonTemplateShippingTable);
+
+        $amazonTemplateGpsrComplianceTableName = $this
+            ->getFullTableName(TablesHelper::TABLE_AMAZON_TEMPLATE_GPSR_COMPLIANCE);
+
+        $amazonListingAutoAdvancedFilterTable = $this
+            ->getConnection()
+            ->newTable($amazonTemplateGpsrComplianceTableName)
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance::COLUMN_ID,
+                Table::TYPE_INTEGER,
+                null,
+                [
+                    'unsigned' => true,
+                    'primary' => true,
+                    'nullable' => false,
+                    'auto_increment' => true,
+                ]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance::COLUMN_TITLE,
+                Table::TYPE_TEXT,
+                255,
+                ['nullable' => false]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance::COLUMN_SAFETY_ATTESTATION,
+                Table::TYPE_SMALLINT,
+                null,
+                ['unsigned' => true, 'nullable' => false]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance::COLUMN_UPDATE_DATE,
+                Table::TYPE_DATETIME,
+                null,
+                ['default' => null]
+            )
+            ->addColumn(
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance::COLUMN_CREATE_DATE,
+                Table::TYPE_DATETIME,
+                null,
+                ['default' => null]
+            )
+            ->addIndex('title', \Ess\M2ePro\Model\ResourceModel\Amazon\Template\GpsrCompliance::COLUMN_TITLE)
+            ->setOption('type', 'INNODB')
+            ->setOption('charset', 'utf8')
+            ->setOption('collate', 'utf8_general_ci')
+            ->setOption('row_format', 'dynamic');
+
+        $this->getConnection()->createTable($amazonListingAutoAdvancedFilterTable);
 
         $amazonDictionaryTemplateShippingTableName = $this
             ->getFullTableName(TablesHelper::TABLE_AMAZON_DICTIONARY_TEMPLATE_SHIPPING);

@@ -8,6 +8,7 @@ define([
     'M2ePro/Amazon/Listing/Product/Search',
     'M2ePro/Amazon/Listing/Product/Template/ProductType',
     'M2ePro/Amazon/Listing/Product/Template/Shipping',
+    'M2ePro/Amazon/Listing/Product/Template/GpsrCompliance',
     'M2ePro/Amazon/Listing/Product/Template/ProductTaxCode',
     'M2ePro/Amazon/Listing/Product/Variation/Manage',
     'M2ePro/Amazon/Listing/Transferring'
@@ -53,6 +54,7 @@ define([
             this.productSearchHandler = new AmazonListingProductSearch(this);
 
             this.templateShippingHandler       = new AmazonListingProductTemplateShipping(this);
+            this.templateGpsrComplianceHandler = new AmazonListingProductTemplateGpsrCompliance(this);
             this.templateProductTaxCodeHandler = new AmazonListingProductTemplateProductTaxCode(this);
             this.templateProductTypeHandler    = new AmazonListingProductProductType(this);
 
@@ -81,6 +83,15 @@ define([
                 unassignTemplateShippingIdAction: (function(id) {
                     id = id || this.getSelectedProductsString();
                     this.templateShippingHandler.unassign(id)
+                }).bind(this),
+
+                assignGpsrComplianceTemplateAction: (function(id) {
+                    id = id || this.getSelectedProductsString();
+                    this.templateGpsrComplianceHandler.openPopUp(id)
+                }).bind(this),
+                unassignGpsrComplianceTemplateAction: (function(id) {
+                    id = id || this.getSelectedProductsString();
+                    this.templateGpsrComplianceHandler.unassign(id)
                 }).bind(this),
 
                 assignTemplateProductTaxCodeIdAction: (function(id) {

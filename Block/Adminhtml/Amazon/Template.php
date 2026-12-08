@@ -48,26 +48,25 @@ class Template extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractContaine
 
     protected function _prepareLayout()
     {
-        $content = $this->__(
-            '
-            In this Section you can Create, Edit and Delete the Selling Policy,
-            Synchronization Policy, Shipping Policy, Product Tax Code Policy.<br/><br/>
-
-            <strong>Selling Policy</strong> is used to work with values related
-            to the formation of your Channel Offers such as Price, Quantity, etc.<br/><br/>
-
-            In the <strong>Synchronization Policy</strong>, you can set the Rules under which the dynamic data
-            exchange between Channel and Magento will be performed.<br/><br/>
-
-            <strong>Shipping Policy</strong> is used to apply the Amazon Shipping to your
-            Products within M2E Pro Listings.<br/><br/>
-
-            <strong>Product Tax Code Policy</strong> allows applying the Amazon Tax Codes to your
-            Products within M2E Pro Listings.<br/><br/>
-
-            More detailed information about Policy configuration can be found
-            <a href="%url%" target="_blank" class="external-link">here</a>.',
-            $this->supportHelper->getDocumentationArticleUrl('help/m2/amazon-integration/configurations/policies')
+        $content = __(
+            'In this Section you can Create, Edit and Delete the Selling Policy, ' .
+            'Synchronization Policy, Shipping Policy, Product Tax Code Policy, GPSR Compliance Policy.<br/><br/>' .
+            '<strong>Selling Policy</strong> is used to work with values related to the formation of your ' .
+            'Channel Offers such as Price, Quantity, etc.<br/><br/>' .
+            'In the <strong>Synchronization Policy</strong>, you can set the Rules under which the dynamic data ' .
+            'exchange between Channel and Magento will be performed.<br/><br/><strong>Shipping Policy</strong> ' .
+            'is used to apply the Amazon Shipping to your Products within M2E Pro Listings.<br/><br/>' .
+            '<strong>Product Tax Code Policy</strong> allows applying the Amazon Tax Codes to your Products ' .
+            'within M2E Pro Listings.<br/><br/>' .
+            '<strong>GPSR Compliance Policy</strong> is used to apply the GPSR (General Product Safety Regulation) ' .
+            'fields required by Amazon to your Products within M2E Pro Listings.<br/><br/>' .
+            'More detailed information about Policy configuration can be found ' .
+            '<a href="%url" target="_blank" class="external-link">here</a>.',
+            [
+                'url' => $this->supportHelper->getDocumentationArticleUrl(
+                    'help/m2/amazon-integration/configurations/policies'
+                ),
+            ]
         );
 
         $this->appendHelpBlock(
@@ -111,6 +110,11 @@ class Template extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractContaine
                 'label' => $this->__('Product Tax Code'),
                 'id' => 'product_tax_code',
                 'onclick' => "setLocation('" . $this->getTemplateUrl(Grid::TEMPLATE_PRODUCT_TAX_CODE) . "')",
+            ],
+            Grid::TEMPLATE_GPSR_COMPLIANCE => [
+                'label' => __('GPSR Compliance'),
+                'id' => 'gpsr_compliance',
+                'onclick' => "setLocation('" . $this->getTemplateUrl(Grid::TEMPLATE_GPSR_COMPLIANCE) . "')",
             ],
         ];
     }

@@ -48,6 +48,10 @@ class NewAction extends Template
             return 'productTaxCode';
         }
 
+        if ($type == \Ess\M2ePro\Block\Adminhtml\Amazon\Template\Grid::TEMPLATE_GPSR_COMPLIANCE) {
+            return 'gpsrCompliance';
+        }
+
         return $type;
     }
 

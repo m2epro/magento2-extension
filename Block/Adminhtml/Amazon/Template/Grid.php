@@ -10,15 +10,13 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractGrid
     public const TEMPLATE_SYNCHRONIZATION = 'synchronization';
     public const TEMPLATE_SHIPPING = 'shipping';
     public const TEMPLATE_PRODUCT_TAX_CODE = 'product_tax_code';
+    public const TEMPLATE_GPSR_COMPLIANCE = 'gpsr_compliance';
 
-    /** @var \Ess\M2ePro\Model\ResourceModel\Marketplace\CollectionFactory */
-    private $marketplaceCollectionFactory;
+    private \Ess\M2ePro\Model\ResourceModel\Marketplace\CollectionFactory $marketplaceCollectionFactory;
     /** @var \Ess\M2ePro\Model\ResourceModel\Collection\WrapperFactory */
-    private $wrapperCollectionFactory;
-    /** @var \Magento\Framework\App\ResourceConnection */
-    private $resourceConnection;
-    /** @var \Ess\M2ePro\Model\MarketplaceFactory */
-    private $marketplaceFactory;
+    private \Ess\M2ePro\Model\ResourceModel\Collection\WrapperFactory $wrapperCollectionFactory;
+    private \Magento\Framework\App\ResourceConnection $resourceConnection;
+    private \Ess\M2ePro\Model\MarketplaceFactory $marketplaceFactory;
 
     public function __construct(
         \Ess\M2ePro\Model\MarketplaceFactory $marketplaceFactory,
@@ -151,6 +149,29 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractGrid
         );
         // ---------------------------------------
 
+        // Prepare Gpsr Compliance collection
+        // ---------------------------------------
+        $collectionGpsrCompliance = $this->activeRecordFactory
+            ->getObject('Amazon_Template_GpsrCompliance')
+            ->getCollection();
+
+        $collectionGpsrCompliance->getSelect()->reset(Select::COLUMNS);
+        $collectionGpsrCompliance->getSelect()->columns(
+            [
+                'id as template_id',
+                'title',
+                new \Zend_Db_Expr('\'' . self::TEMPLATE_GPSR_COMPLIANCE . '\' as `type`'),
+                new \Zend_Db_Expr('NULL as `marketplace_title`'),
+                new \Zend_Db_Expr("'0' as `marketplace_id`"),
+                'create_date',
+                'update_date',
+                new \Zend_Db_Expr('NULL as `category_path`'),
+                new \Zend_Db_Expr('NULL as `browsenode_id`'),
+                new \Zend_Db_Expr('NULL as `is_new_asin_accepted`'),
+            ]
+        );
+        // ----------------------------------------
+
         // Prepare union select
         // ---------------------------------------
         $collectionsArray = [
@@ -158,6 +179,7 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractGrid
             $collectionSynchronization->getSelect(),
             $collectionShipping->getSelect(),
             $collectionProductTaxCode->getSelect(),
+            $collectionGpsrCompliance->getSelect(),
         ];
 
         $unionSelect = $this->resourceConnection->getConnection()->select();
@@ -194,18 +216,15 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractGrid
     protected function _prepareColumns()
     {
         $this->addColumn('title', [
-            'header' => $this->__('Title'),
+            'header' => __('Title'),
             'align' => 'left',
             'type' => 'text',
             'index' => 'title',
             'escape' => true,
             'filter_index' => 'main_table.title',
+            'filter_condition_callback' => [$this, 'callbackFilterTitle'],
         ]);
 
-        $options = [
-            self::TEMPLATE_SELLING_FORMAT => $this->__('Selling'),
-            self::TEMPLATE_SYNCHRONIZATION => $this->__('Synchronization'),
-        ];
         $this->addColumn('type', [
             'header' => $this->__('Type'),
             'align' => 'left',
@@ -214,7 +233,13 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractGrid
             'sortable' => false,
             'index' => 'type',
             'filter_index' => 'main_table.type',
-            'options' => $options,
+            'options' => [
+                self::TEMPLATE_SELLING_FORMAT => __('Selling'),
+                self::TEMPLATE_SYNCHRONIZATION => __('Synchronization'),
+                self::TEMPLATE_SHIPPING => __('Shipping'),
+                self::TEMPLATE_PRODUCT_TAX_CODE => __('Product Tax Code'),
+                self::TEMPLATE_GPSR_COMPLIANCE => __('GPSR Compliance'),
+            ],
         ]);
 
         $this->addColumn('marketplace', [
@@ -288,20 +313,6 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Magento\Grid\AbstractGrid
                 ],
             ],
         ]);
-
-        parent::_prepareColumns();
-
-        $options = [
-            self::TEMPLATE_SELLING_FORMAT => $this->__('Selling'),
-            self::TEMPLATE_SYNCHRONIZATION => $this->__('Synchronization'),
-            self::TEMPLATE_SHIPPING => $this->__('Shipping'),
-            self::TEMPLATE_PRODUCT_TAX_CODE => $this->__('Product Tax Code'),
-        ];
-
-        $this->getColumn('type')->setData('options', $options);
-
-        $this->getColumn('title')->setData('header', $this->__('Title'));
-        $this->getColumn('title')->setData('filter_condition_callback', [$this, 'callbackFilterTitle']);
 
         return $this;
     }

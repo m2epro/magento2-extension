@@ -89,6 +89,8 @@ class Details extends AbstractModel
 
         $data['details_update_config'] = $this->getDetailsUpdateConfig($amazonListingProduct);
 
+        $data = array_merge($data, $this->getGpsrComplianceSettings());
+
         return $data;
     }
 
@@ -329,5 +331,35 @@ class Details extends AbstractModel
             'base' => $synchronizationTemplate->isReviseWhenChangeMainDetails(),
             'images' => $synchronizationTemplate->isReviseWhenChangeImages(),
         ];
+    }
+
+    private function getGpsrComplianceSettings(): array
+    {
+        $amazonListingProduct = $this->getAmazonListingProduct();
+
+        // Template from Listing Product
+        if ($amazonListingProduct->isExistGpsrComplianceTemplate()) {
+            $gpsrComplianceTemplate = $amazonListingProduct->getGpsrComplianceTemplate();
+
+            return [
+                'gpsr_compliance' => [
+                    'safety_attestation' => $gpsrComplianceTemplate->getSafetyAttestation(),
+                ],
+            ];
+        }
+
+        // Template from Listing
+        $amazonListing = $this->getAmazonListing();
+        if ($amazonListing->isExistGpsrComplianceTemplate()) {
+            $gpsrComplianceTemplate = $amazonListing->getGpsrComplianceTemplate();
+
+            return [
+                'gpsr_compliance' => [
+                    'safety_attestation' => $gpsrComplianceTemplate->getSafetyAttestation(),
+                ],
+            ];
+        }
+
+        return [];
     }
 }

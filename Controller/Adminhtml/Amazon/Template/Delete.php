@@ -51,6 +51,12 @@ class Delete extends \Ess\M2ePro\Controller\Adminhtml\Amazon\Template
                 ->forward('delete');
         }
 
+        if ($type === \Ess\M2ePro\Block\Adminhtml\Amazon\Template\Grid::TEMPLATE_GPSR_COMPLIANCE) {
+            return $forward
+                ->setController('amazon_template_gpsrCompliance')
+                ->forward('delete');
+        }
+
         return $this->getResult();
     }
 }

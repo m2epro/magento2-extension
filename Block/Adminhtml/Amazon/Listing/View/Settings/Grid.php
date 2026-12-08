@@ -91,6 +91,7 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Listing\View\Grid
             [
                 'template_product_type_id' => 'template_product_type_id',
                 'template_shipping_id' => 'template_shipping_id',
+                'template_gpsr_compliance_id' => 'template_gpsr_compliance_id',
                 'template_product_tax_code_id' => 'template_product_tax_code_id',
                 'general_id' => 'general_id',
                 'general_id_search_info' => 'general_id_search_info',
@@ -121,13 +122,31 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Listing\View\Grid
             '{{table}}.variation_parent_id is NULL'
         );
 
-        $tsTable = $this->activeRecordFactory->getObject('Amazon_Template_Shipping')
-                                             ->getResource()->getMainTable();
+        $tsTable = $this->activeRecordFactory
+            ->getObject('Amazon_Template_Shipping')
+            ->getResource()
+            ->getMainTable();
+
         $collection->joinTable(
             ['ts' => $tsTable],
             'id=template_shipping_id',
             [
                 'template_shipping_title' => 'title',
+            ],
+            null,
+            'left'
+        );
+
+        $gpsrTable = $this->activeRecordFactory
+            ->getObject('Amazon_Template_GpsrCompliance')
+            ->getResource()
+            ->getMainTable();
+
+        $collection->joinTable(
+            ['gpsr' => $gpsrTable],
+            'id=template_gpsr_compliance_id',
+            [
+                'template_gpsr_compliance_title' => 'title',
             ],
             null,
             'left'
@@ -244,6 +263,18 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Listing\View\Grid
             'frame_callback' => [$this, 'callbackColumnTemplateShipping'],
         ]);
 
+        $this->addColumn('gpsr_compliance_template', [
+            'header' => 'GPSR Compliance',
+            'align' => 'left',
+            'width' => '170px',
+            'type' => 'text',
+            'index' => 'template_gpsr_compliance_title',
+            'filter' => \Ess\M2ePro\Block\Adminhtml\Amazon\Grid\Column\Filter\PolicySettings::class,
+            'filter_index' => 'template_gpsr_compliance_title',
+            'filter_condition_callback' => [$this, 'callbackFilterGpsrComplianceSettings'],
+            'frame_callback' => [$this, 'callbackColumnTemplateGpsrCompliance'],
+        ]);
+
         if (
             $this->listing->getMarketplace()->getChildObject()->isProductTaxCodePolicyAvailable() &&
             $this->listing->getAccount()->getChildObject()->isVatCalculationServiceEnabled()
@@ -280,6 +311,7 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Listing\View\Grid
     {
         $groups = [
             'edit_template_shipping' => $this->__('Shipping Policy'),
+            'edit_gpsr_compliance' => $this->__('GPRS Compliance'),
             'edit_product_type' => $this->__('Product Type'),
             'other' => $this->__('Other'),
         ];
@@ -354,6 +386,21 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Listing\View\Grid
             'onclick_action' => 'ListingGridObj.actions[\'remapProductAction\']',
         ];
 
+        $actions['assignGpsrCompliance'] = [
+            'caption' => __('Assign'),
+            'group' => 'edit_gpsr_compliance',
+            'field' => 'id',
+            'style' => 'width: 130px',
+            'onclick_action' => 'ListingGridObj.actions[\'assignGpsrComplianceTemplateAction\']',
+        ];
+        $actions['unassignGpsrCompliance'] = [
+            'caption' => __('Unassign'),
+            'group' => 'edit_gpsr_compliance',
+            'field' => 'id',
+            'style' => 'width: 130px',
+            'onclick_action' => 'ListingGridObj.actions[\'unassignGpsrComplianceTemplateAction\']',
+        ];
+
         return $actions;
     }
 
@@ -369,6 +416,7 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Listing\View\Grid
         // ---------------------------------------
         $groups = [
             'shipping_policy' => $this->__('Shipping Policy'),
+            'gpsr_compliance' => $this->__('GPRS Compliance'),
             'product_type' => $this->__('Product Type'),
             'edit_template_product_tax_code' => $this->__('Product Tax Code Policy'),
             'other' => $this->__('Other'),
@@ -385,6 +433,16 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Listing\View\Grid
             'label' => $this->__('Unassign'),
             'url' => '',
         ], 'shipping_policy');
+
+        $this->getMassactionBlock()->addItem('assignGpsrComplianceTemplate', [
+            'label' => __('Assign'),
+            'url' => '',
+        ], 'gpsr_compliance');
+
+        $this->getMassactionBlock()->addItem('unassignGpsrComplianceTemplate', [
+            'label' => __('Unassign'),
+            'url' => '',
+        ], 'gpsr_compliance');
 
         $this->getMassactionBlock()->addItem('assignProductType', [
             'label' => $this->__('Assign'),
@@ -644,6 +702,29 @@ HTML;
         return $html;
     }
 
+    public function callbackColumnTemplateGpsrCompliance($value, $row, $column, $isExport)
+    {
+        $html = __('N/A');
+
+        if ($row->getData('template_gpsr_compliance_id')) {
+            return sprintf(
+                '<a target="_blank" href="%s">%s</a>',
+                $this->getUrl('*/amazon_template_gpsrCompliance/edit', [
+                    'id' => $row->getData('template_gpsr_compliance_id'),
+                    'close_on_save' => true,
+                ]),
+                $this->dataHelper->escapeHtml($row->getData('template_gpsr_compliance_title'))
+            );
+        } elseif ($this->listing->getChildObject()->getData('template_gpsr_compliance_id')) {
+            return sprintf(
+                '<div style="padding: 4px"><span style="color: #666666">%s</span><br/></div>',
+                __('Use from Listing Settings')
+            );
+        }
+
+        return $html;
+    }
+
     public function callbackColumnTemplateProductTaxCode($value, $row, $column, $isExport)
     {
         $html = $this->__('N/A');
@@ -715,6 +796,34 @@ HTML;
                     break;
                 case '1':
                     $collection->addAttributeToFilter('template_shipping_id', ['notnull' => true]);
+                    break;
+            }
+        }
+    }
+
+    protected function callbackFilterGpsrComplianceSettings($collection, $column)
+    {
+        $value = $column->getFilter()->getValue();
+        $inputValue = null;
+
+        if (is_array($value) && isset($value['input'])) {
+            $inputValue = $value['input'];
+        } elseif (is_string($value)) {
+            $inputValue = $value;
+        }
+
+        if ($inputValue !== null) {
+            /** @var \Ess\M2ePro\Model\ResourceModel\Magento\Product\Collection $collection */
+            $collection->addAttributeToFilter('template_gpsr_compliance_title', ['like' => '%' . $inputValue . '%']);
+        }
+
+        if (isset($value['select'])) {
+            switch ($value['select']) {
+                case '0':
+                    $collection->addAttributeToFilter('template_gpsr_compliance_id', ['null' => true]);
+                    break;
+                case '1':
+                    $collection->addAttributeToFilter('template_gpsr_compliance_id', ['notnull' => true]);
                     break;
             }
         }

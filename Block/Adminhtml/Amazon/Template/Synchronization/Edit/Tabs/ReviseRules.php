@@ -180,8 +180,9 @@ HTML
                 ],
                 'tooltip' => __(
                     'Automatically revises Condition Note, Gift Message, Gift Wrap settings, data from ' .
-                    'Product Type, List Price, Shipping Template Policy and Product Tax Code Policy in Amazon ' .
-                    'Listing when there are changes made to Magento Attribute of at least one mentioned parameter.'
+                    'Product Type, List Price, Shipping Template Policy, GPSR Compliance Policy and Product ' .
+                    'Tax Code Policy in Amazon Listing when there are changes made to Magento Attribute of at ' .
+                    'least one mentioned parameter.'
                 ),
             ]
         );

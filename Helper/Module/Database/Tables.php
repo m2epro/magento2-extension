@@ -65,6 +65,7 @@ class Tables
     public const TABLE_AMAZON_TEMPLATE_PRODUCT_TYPE = self::PREFIX . 'amazon_template_product_type';
     public const TABLE_AMAZON_TEMPLATE_SYNCHRONIZATION = self::PREFIX . 'amazon_template_synchronization';
     public const TABLE_AMAZON_TEMPLATE_SHIPPING = self::PREFIX . 'amazon_template_shipping';
+    public const TABLE_AMAZON_TEMPLATE_GPSR_COMPLIANCE = self::PREFIX . 'amazon_template_gpsr_compliance';
 
     public const TABLE_AMAZON_ORDER_ITEM = self::PREFIX . 'amazon_order_item';
     public const TABLE_AMAZON_LISTING_AUTO_ADVANCED_FILTER = self::PREFIX . 'amazon_listing_auto_advanced_filter';

@@ -252,6 +252,7 @@ class Grid extends \Ess\M2ePro\Block\Adminhtml\Magento\Product\Grid
         $this->addSellingPolicyAdvancedFilter();
         $this->addSynchronizationPolicyAdvancedFilter();
         $this->addShippingPolicyAdvancedFilter();
+        $this->addGpsrCompliancePolicyAdvancedFilter();
         $this->addTaxCodePolicyAdvancedFilter();
 
         $this->addProductTypeAdvancedFilter();
@@ -1782,6 +1783,36 @@ JS;
         $filter = $this->advancedFilterFactory->createDropDownFilter(
             'shipping_policy',
             (string)__('Shipping Policy'),
+            $options,
+            $filterCallback
+        );
+
+        $this->addAdvancedFilter($filter);
+    }
+
+    private function addGpsrCompliancePolicyAdvancedFilter()
+    {
+        $options = $this->advancedFilterAllItemsOptions->getGpsrCompliancePolicyOptions();
+        $filterCallback = function (
+            \Ess\M2ePro\Model\ResourceModel\Magento\Product\Collection $collection,
+            string $filterValue
+        ): void {
+            if (empty($filterValue)) {
+                return;
+            }
+
+            $whereCondition = sprintf(
+                'IF (alp.%1$s IS NOT NULL, alp.%1$s, al.%2$s) = ?',
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing\Product::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID,
+                \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID
+            );
+
+            $collection->getSelect()->where($whereCondition, (int)$filterValue);
+        };
+
+        $filter = $this->advancedFilterFactory->createDropDownFilter(
+            'gpsr_compliance_policy',
+            (string)__('GPSR Compliance Policy'),
             $options,
             $filterCallback
         );

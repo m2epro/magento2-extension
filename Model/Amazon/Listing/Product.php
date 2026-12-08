@@ -63,12 +63,14 @@ class Product extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
     private $repricingModel = null;
     private \Ess\M2ePro\Model\Amazon\Template\ProductType\Repository $productTypeTemplateRepository;
     private \Ess\M2ePro\Model\Amazon\Template\Shipping\Repository $shippingTemplateRepository;
+    private \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplateRepository;
     private Product\MultiLocationInventoryFactory $multiLocationInventoryFactory;
     private \Ess\M2ePro\Helper\Magento $magentoHelper;
 
     public function __construct(
         Product\MultiLocationInventoryFactory $multiLocationInventoryFactory,
         \Ess\M2ePro\Model\Amazon\Template\Shipping\Repository $shippingTemplateRepository,
+        \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplateRepository,
         \Ess\M2ePro\Model\Amazon\Template\ProductType\Repository $productTypeTemplateRepository,
         \Ess\M2ePro\Model\Amazon\Listing\Product\PriceCalculatorFactory $amazonPriceCalculatorFactory,
         \Ess\M2ePro\Model\Amazon\Listing\Product\RetrieveIdentifiers $retrieveIdentifiers,
@@ -106,6 +108,7 @@ class Product extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
         $this->helperData = $helperData;
         $this->productTypeTemplateRepository = $productTypeTemplateRepository;
         $this->shippingTemplateRepository = $shippingTemplateRepository;
+        $this->gpsrComplianceTemplateRepository = $gpsrComplianceTemplateRepository;
         $this->magentoHelper = $magentoHelper;
     }
 
@@ -343,6 +346,18 @@ class Product extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
 
     // ---------------------------------------
 
+    public function isExistGpsrComplianceTemplate(): bool
+    {
+        return $this->getTemplateGpsrComplianceId() > 0;
+    }
+
+    public function getGpsrComplianceTemplate(): \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance
+    {
+        return $this->gpsrComplianceTemplateRepository->get($this->getTemplateGpsrComplianceId());
+    }
+
+    // ----------------------------------------
+
     /**
      * @return \Ess\M2ePro\Model\Amazon\Template\Shipping\Source
      * @throws \Ess\M2ePro\Model\Exception
@@ -565,6 +580,20 @@ class Product extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
     {
         return (int)($this->getData(AmazonListingProductResource::COLUMN_TEMPLATE_SHIPPING_ID));
     }
+
+    // ----------------------------------------
+
+    public function setTemplateGpsrComplianceId(?int $templateId)
+    {
+        $this->setData(AmazonListingProductResource::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID, $templateId);
+    }
+
+    public function getTemplateGpsrComplianceId(): int
+    {
+        return (int)($this->getData(AmazonListingProductResource::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID));
+    }
+
+    // ----------------------------------------
 
     /**
      * @return int

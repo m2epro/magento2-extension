@@ -203,7 +203,12 @@ class Repository
         );
         $collection->addFieldToFilter(
             \Ess\M2ePro\Model\ResourceModel\Listing\Product::STATUS_FIELD,
-            ['eq' => \Ess\M2ePro\Model\Listing\Product::STATUS_NOT_LISTED]
+            [
+                'in' => [
+                    \Ess\M2ePro\Model\Listing\Product::STATUS_NOT_LISTED,
+                    \Ess\M2ePro\Model\Listing\Product::STATUS_INACTIVE,
+                ],
+            ]
         );
 
         return array_values($collection->getItems());

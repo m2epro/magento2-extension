@@ -1,0 +1,27 @@
+<?php
+
+// @codingStandardsIgnoreFile
+
+/** @var \Ess\M2ePro\Block\Adminhtml\Amazon\Listing\Product\Template\GpsrCompliance $block */
+
+?>
+
+<div id="template_gpsr_compliance_pop_up_content">
+    <div>
+        <?php if (!empty($block->getMessages())) : ?>
+            <div id="template_gpsr_compliance_error_block">
+                <?php /* @noEscape */ echo $block->getWarnings(); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php /* @noEscape */ echo $block->createBlock('HelpBlock')->setData([
+            'content' => __(
+                'GPSR Compliance Policy is used to provide Amazon with the product safety information ' .
+                'required under the General Product Safety Regulation (GPSR). To assign it, select an ' .
+                'existing GPSR Compliance Policy or create a new one.'
+            )
+        ])->toHtml(); ?>
+
+        <div id="template_gpsr_compliance_grid"></div>
+    </div>
+</div>

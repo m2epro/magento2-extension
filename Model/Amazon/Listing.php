@@ -7,7 +7,7 @@ use Ess\M2ePro\Model\ResourceModel\Amazon\Listing\Product as AmazonListingProduc
 
 /**
  * @method \Ess\M2ePro\Model\Listing getParentObject()
- * @method \Ess\M2ePro\Model\ResourceModel\Amazon\Listing getResource()
+ * @method ResourceAmazonList getResource()
  */
 class Listing extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\AbstractModel
 {
@@ -77,9 +77,11 @@ class Listing extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
     /** @var \Ess\M2ePro\Model\Amazon\Listing\Source[] */
     private $listingSourceModels = [];
     private \Ess\M2ePro\Model\Amazon\Template\Shipping\Repository $shippingTemplateRepository;
+    private \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplateRepository;
 
     public function __construct(
         \Ess\M2ePro\Model\Amazon\Template\Shipping\Repository $shippingTemplateRepository,
+        \Ess\M2ePro\Model\Amazon\Template\GpsrCompliance\Repository $gpsrComplianceTemplateRepository,
         \Ess\M2ePro\Model\Currency $currencyModel,
         \Ess\M2ePro\Model\ActiveRecord\Component\Parent\Factory $parentFactory,
         \Ess\M2ePro\Model\Factory $modelFactory,
@@ -107,12 +109,13 @@ class Listing extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
         $this->currencyModel = $currencyModel;
         $this->moduleConfiguration = $moduleConfiguration;
         $this->shippingTemplateRepository = $shippingTemplateRepository;
+        $this->gpsrComplianceTemplateRepository = $gpsrComplianceTemplateRepository;
     }
 
     public function _construct()
     {
         parent::_construct();
-        $this->_init(\Ess\M2ePro\Model\ResourceModel\Amazon\Listing::class);
+        $this->_init(ResourceAmazonList::class);
     }
 
     public function save()
@@ -282,6 +285,22 @@ class Listing extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
         }
 
         return $this->shippingTemplateRepository->get($this->getTemplateShippingId());
+    }
+
+    // ----------------------------------------
+    public function getTemplateGpsrComplianceId(): int
+    {
+        return (int)($this->getData(ResourceAmazonList::COLUMN_TEMPLATE_GPSR_COMPLIANCE_ID));
+    }
+
+    public function isExistGpsrComplianceTemplate(): bool
+    {
+        return $this->getTemplateGpsrComplianceId() > 0;
+    }
+
+    public function getGpsrComplianceTemplate(): Template\GpsrCompliance
+    {
+        return $this->gpsrComplianceTemplateRepository->get($this->getTemplateGpsrComplianceId());
     }
 
     // ---------------------------------------
@@ -459,14 +478,14 @@ class Listing extends \Ess\M2ePro\Model\ActiveRecord\Component\Child\Amazon\Abst
     public function setOfferImages(array $offerImages)
     {
         $this->setData(
-            \Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_OFFER_IMAGES,
+            ResourceAmazonList::COLUMN_OFFER_IMAGES,
             json_encode($offerImages, JSON_THROW_ON_ERROR)
         );
     }
 
     public function getOfferImages(): array
     {
-        $data = $this->getData(\Ess\M2ePro\Model\ResourceModel\Amazon\Listing::COLUMN_OFFER_IMAGES);
+        $data = $this->getData(ResourceAmazonList::COLUMN_OFFER_IMAGES);
         if (empty($data)) {
             return [];
         }
